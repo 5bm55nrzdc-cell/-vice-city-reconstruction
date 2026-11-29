@@ -1,0 +1,13 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.6",
+  "Category": "Games",
+  "Description": "Original C++ open-world action game reconstruction study.",
+  "Modules": [
+    {
+      "Name": "ViceCityReconstruction",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
