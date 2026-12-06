@@ -9,6 +9,7 @@
 - [x] Added keyboard controls and basic touch controls
 - [ ] Test on a range of desktop and mobile browsers
 - [x] Add basic ambient traffic movement and walking pedestrians
+- [x] Upgrade atmosphere with sunset sky, cloud layers, neon signs, rooftop details, balconies and street lamps
 - [ ] Improve vehicle/pedestrian collision and traffic rules
 - [ ] Add mission progression
 - [ ] Add audio, settings, save data and performance options
