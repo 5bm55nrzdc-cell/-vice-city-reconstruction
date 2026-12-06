@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Vice City — Playable Prototype</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071522;color:#fff;font-family:Arial,sans-serif}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;left:16px;top:14px;z-index:2;pointer-events:none;text-shadow:0 2px 5px #000}
+#brand{font-size:clamp(18px,3vw,27px);font-weight:900;letter-spacing:2px;color:#ff6ec7}
+#sub{font-size:12px;color:#bcecff;margin-top:4px}
+#stats{margin-top:12px;font-size:14px;line-height:1.7}
+#help{position:fixed;right:16px;top:16px;background:#06121dcc;border:1px solid #65d9e8;border-radius:12px;padding:10px 13px;font-size:12px;line-height:1.6;max-width:230px}
+#toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:#071522dd;border:1px solid #ff6ec7;border-radius:12px;padding:12px 18px;font-weight:bold;opacity:0;transition:opacity .2s;pointer-events:none}
+#touch{position:fixed;bottom:18px;left:0;right:0;display:none;justify-content:space-between;padding:0 20px;pointer-events:none}
+.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;pointer-events:auto}
+.ctrl{border:1px solid #ffffff70;background:#081b2acc;color:white;border-radius:12px;font-size:20px;touch-action:none}
+.ctrl:active{background:#ff6ec7}
+@media(max-width:700px){#touch{display:flex}#help{top:auto;bottom:130px;right:12px;font-size:10px;max-width:155px}#stats{font-size:12px}}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><div id="brand">VICE CITY</div><div id="sub">OPEN CITY • PLAYABLE WEB PROTOTYPE</div><div id="stats">Деньги: $<span id="money">0</span><br>Скорость: <span id="speed">0</span> км/ч<br>Задание: собери розовые жетоны</div></div>
+<div id="help">Управление<br><b>WASD</b> или стрелки — ехать<br><b>Пробел</b> — тормоз<br><b>R</b> — вернуть машину</div>
+<div id="toast">Жетон собран! +$100</div>
+<div id="touch">
+ <div class="pad"><span></span><button class="ctrl" data-key="ArrowUp">▲</button><span></span><button class="ctrl" data-key="ArrowLeft">◀</button><button class="ctrl" data-key="ArrowDown">▼</button><button class="ctrl" data-key="ArrowRight">▶</button></div>
+ <div class="pad"><button class="ctrl" data-key="Space" style="grid-column:2">■</button><button class="ctrl" data-key="KeyR" style="grid-column:2">↻</button></div>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W=0,H=0,dpr=1;function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const keys=new Set();addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys.add(e.code)});addEventListener('keyup',e=>keys.delete(e.code));
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys.delete(k)))});
+const world={w:2600,h:1900,road:150,block:270};
+let car={x:1280,y:950,a:-Math.PI/2,v:0};let money=0,cam={x:0,y:0};let tokens=[];
+function rand(min,max){return min+Math.random()*(max-min)}
+for(let i=0;i<34;i++){let x=rand(80,world.w-80),y=rand(80,world.h-80);tokens.push({x,y,got:false})}
+const buildings=[];for(let x=70;x<world.w-120;x+=world.block+world.road)for(let y=70;y<world.h-120;y+=world.block+world.road){buildings.push({x:x+rand(-18,18),y:y+rand(-18,18),w:world.block-rand(20,65),h:world.block-rand(20,65),c:Math.random()})}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function toast(){let t=document.getElementById('toast');t.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.opacity=0,850)}
+function update(dt){
+if(keys.has('KeyR')){car.x=1280;car.y=950;car.a=-Math.PI/2;car.v=0;keys.delete('KeyR')}
+let gas=keys.has('KeyW')||keys.has('ArrowUp'),rev=keys.has('KeyS')||keys.has('ArrowDown'),left=keys.has('KeyA')||keys.has('ArrowLeft'),right=keys.has('KeyD')||keys.has('ArrowRight'),brake=keys.has('Space');
+if(gas)car.v+=380*dt;if(rev)car.v-=280*dt;if(brake)car.v*=Math.pow(.08,dt);
+car.v*=Math.pow(.985,dt*60);car.v=clamp(car.v,-190,430);
+let steer=(right?1:0)-(left?1:0);car.a+=steer*2.15*dt*(.25+Math.min(Math.abs(car.v)/250,1))*(car.v<0?-1:1);
+let nx=car.x+Math.cos(car.a)*car.v*dt,ny=car.y+Math.sin(car.a)*car.v*dt;
+let onRoad=(v)=>{let p=((v%(world.block+world.road))+(world.block+world.road))%(world.block+world.road);return p>world.block-8};
+if(onRoad(nx)||onRoad(ny)){car.x=clamp(nx,25,world.w-25);car.y=clamp(ny,25,world.h-25)}else{car.v*=.88}
+for(const t of tokens)if(!t.got&&Math.hypot(t.x-car.x,t.y-car.y)<48){t.got=true;money+=100;document.getElementById('money').textContent=money;toast()}
+cam.x+=(car.x-W/2-cam.x)*Math.min(1,dt*5);cam.y+=(car.y-H/2-cam.y)*Math.min(1,dt*5);
+document.getElementById('speed').textContent=Math.round(Math.abs(car.v)*.42);
+}
+function draw(){
+ctx.fillStyle='#147b78';ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(-cam.x,-cam.y);
+ctx.fillStyle='#263a49';ctx.fillRect(0,0,world.w,world.h);
+let step=world.block+world.road;
+for(let x=0;x<world.w;x+=step){ctx.fillStyle='#384451';ctx.fillRect(x+world.block,0,world.road,world.h);ctx.fillStyle='#e7d8a5';for(let y=0;y<world.h;y+=48)ctx.fillRect(x+world.block+world.road/2-2,y,4,22)}
+for(let y=0;y<world.h;y+=step){ctx.fillStyle='#384451';ctx.fillRect(0,y+world.block,world.w,world.road);ctx.fillStyle='#e7d8a5';for(let x=0;x<world.w;x+=48)ctx.fillRect(x,y+world.block+world.road/2-2,22,4)}
+for(const b of buildings){ctx.fillStyle='#172c3c';ctx.fillRect(b.x+9,b.y+12,b.w,b.h);ctx.fillStyle=['#e0a16c','#d56c9f','#70b8b2','#d5c078'][Math.floor(b.c*4)];ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#f8dca0';for(let wx=b.x+18;wx<b.x+b.w-10;wx+=34)for(let wy=b.y+18;wy<b.y+b.h-10;wy+=34)ctx.fillRect(wx,wy,12,10)}
+// waterfront and palms
+ctx.fillStyle='#0c5870';ctx.fillRect(0,0,world.w,34);ctx.fillRect(0,world.h-34,world.w,34);
+for(const t of tokens)if(!t.got){ctx.beginPath();ctx.fillStyle='#ff69c9';ctx.shadowColor='#ff69c9';ctx.shadowBlur=18;ctx.arc(t.x,t.y,11,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.a);ctx.fillStyle='#09131d';ctx.fillRect(-28,-16,58,37);ctx.fillStyle='#ff4fa3';ctx.fillRect(-25,-14,50,28);ctx.fillStyle='#a8e8ee';ctx.fillRect(-7,-12,18,24);ctx.fillStyle='#fff3c2';ctx.fillRect(22,-11,5,7);ctx.fillRect(22,5,5,7);ctx.fillStyle='#ffdb76';ctx.fillRect(-27,-11,4,6);ctx.fillRect(-27,5,4,6);ctx.restore();
+ctx.restore();
+// minimap
+let mw=130,mh=96,mx=W-mw-16,my=H-mh-16;ctx.fillStyle='#061522dd';ctx.fillRect(mx,my,mw,mh);ctx.strokeStyle='#8fe8ef';ctx.strokeRect(mx,my,mw,mh);ctx.fillStyle='#ff6ec7';ctx.beginPath();ctx.arc(mx+car.x/world.w*mw,my+car.y/world.h*mh,4,0,Math.PI*2);ctx.fill();
+}
+let last=performance.now();function loop(now){let dt=Math.min((now-last)/1000,.04);last=now;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+})();
+</script></body></html>
