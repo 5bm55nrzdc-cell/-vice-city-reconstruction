@@ -8,7 +8,9 @@
 - [x] Added collectible markers, cash counter, objective text and minimap
 - [x] Added keyboard controls and basic touch controls
 - [ ] Test on a range of desktop and mobile browsers
-- [ ] Add collision refinement, traffic AI, pedestrians and mission progression
+- [x] Add basic ambient traffic movement and walking pedestrians
+- [ ] Improve vehicle/pedestrian collision and traffic rules
+- [ ] Add mission progression
 - [ ] Add audio, settings, save data and performance options
 
 ## Unreal Engine 5.6 native project
