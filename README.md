@@ -9,7 +9,7 @@ An original open-world game prototype. The repository contains two related targe
 
 Open the published game: https://5bm55nrzdc-cell.github.io/-vice-city-reconstruction/
 
-The browser demo uses Three.js from jsDelivr. It includes a small 3D city, third-person character movement, drivable vehicles, a follow camera, collectible markers, a minimap, and a basic HUD.
+The browser demo uses Three.js from jsDelivr. It includes a small 3D city, third-person character movement, drivable vehicles, moving ambient traffic, walking pedestrians, a follow camera, collectible markers, a minimap, and a basic HUD.
 
 ### Browser controls
 - WASD: move / drive
