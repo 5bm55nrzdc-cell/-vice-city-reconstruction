@@ -1,33 +1,26 @@
 # Development status
 
-## Stage 1 — project foundation
+## Browser demo — playable prototype
+- [x] Replaced the earlier flat 2D mock-up with a Three.js 3D scene
+- [x] Added a small city grid, roads, sidewalks, buildings, beach and palm trees
+- [x] Added a third-person player character and follow camera
+- [x] Added drivable vehicles, enter/exit interaction, acceleration, steering and braking
+- [x] Added collectible markers, cash counter, objective text and minimap
+- [x] Added keyboard controls and basic touch controls
+- [ ] Test on a range of desktop and mobile browsers
+- [ ] Add collision refinement, traffic AI, pedestrians and mission progression
+- [ ] Add audio, settings, save data and performance options
+
+## Unreal Engine 5.6 native project
 - [x] Repository and project identity established
-- [x] Unreal project descriptor added (Engine Association 5.6)
-- [x] Game and editor targets added
-- [x] Minimal C++ runtime module added
-- [x] Initial architecture documented
-- [x] Third-person character class added (camera boom, movement, jump)
-- [x] Game mode configured to spawn the custom character
-- [x] Keyboard and mouse input mappings added
+- [x] Unreal project descriptor, game/editor targets and C++ runtime module added
+- [x] Third-person character class and game mode added
+- [x] Initial keyboard/mouse mappings added
+- [x] Vehicle pawn prototype added
 - [ ] Generate project files with the selected Unreal Engine installation
 - [ ] Compile editor target
-- [ ] Validate movement in an editor test map
-- [ ] Add automated smoke test
-
-## Stage 2 — vehicle prototype
-- [x] Independently possessable vehicle pawn added
-- [x] Basic acceleration, reverse, steering, and swept movement implemented
-- [x] Chase camera added
-- [x] Keyboard vehicle mappings added
-- [ ] Place vehicle in a test map and validate handling
-- [ ] Implement enter/exit interaction
-- [ ] Evaluate and integrate Chaos Vehicles after build validation
-
-## Next milestones
-1. Add a dedicated test map and establish character/vehicle behavior in-editor.
-2. Add Enhanced Input assets and configurable input actions.
-3. Create a World Partition test map and district data model.
-4. Add profiling and test conventions before expanding simulation complexity.
+- [ ] Validate movement and vehicle handling in an editor test map
+- [ ] Package a native Windows build
 
 ## Verification notes
-GitHub stores source and project metadata, but cannot prove the project compiles. Compilation and in-editor validation require an installed Unreal Engine 5.6 toolchain. The project and new vehicle prototype have not yet been compiled or run. The character and vehicle currently use Unreal's legacy axis/action mappings so controls can be configured in DefaultInput.ini without requiring editor-created input assets.
+The browser demo is the currently playable target and is published separately through GitHub Pages. It loads Three.js as an external browser module, so an internet connection is required. The Unreal Engine project remains source scaffolding and has not been compiled or run in Unreal Engine 5.6. Do not treat the browser demo as a packaged native PC executable.
