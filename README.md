@@ -1,41 +1,39 @@
 # Vice City Reconstruction
 
-An original PC open-world action game prototype built with Unreal Engine 5 and C++.
+An original open-world game prototype. The repository contains two related targets:
 
-This project studies publicly observable open-world game design patterns and implements original systems. It does not contain or claim to reproduce Rockstar's proprietary source code, assets, maps, characters, or other protected content.
+- **Browser demo:** a playable 3D city prototype published through GitHub Pages.
+- **Unreal Engine project:** C++ source scaffolding for a future native PC build.
 
-## Technology
-- Unreal Engine 5 (C++)
-- World Partition and Data Layers for large-world organization
-- Enhanced Input for player controls
-- Gameplay Tags and modular runtime systems as the project grows
+## Play in a browser
 
-## Current status
-Foundation / Stage 1: project architecture and a minimal C++ runtime module.
+Open the published game: https://5bm55nrzdc-cell.github.io/-vice-city-reconstruction/
 
-This is source scaffolding and documentation. It is not yet a playable game, and it has not been compiled against an installed Unreal Engine version.
+The browser demo uses Three.js from jsDelivr. It includes a small 3D city, third-person character movement, drivable vehicles, a follow camera, collectible markers, a minimap, and a basic HUD.
 
-## Development principles
-1. Keep systems modular and testable.
-2. Prefer data-driven configuration over hard-coded content.
-3. Treat streaming, save/load, AI, traffic, and mission logic as separate systems.
-4. Profile before optimizing; avoid unsupported performance claims.
-5. Use original names, code, art, audio, and world design.
+### Browser controls
+- WASD: move / drive
+- Shift: run
+- Space: handbrake
+- E: enter or leave a nearby vehicle
+- Mouse: look around (click the game first)
+- R: reset the active vehicle
 
-## Planned systems
-- Core game framework and configuration
-- Player character, camera, and interaction
-- Large-world layout and streaming
-- NPC simulation and schedules
-- Vehicle handling and traffic
-- Law-enforcement response and wanted-state logic
-- Mission framework and save/load
-- UI, accessibility, profiling, and automated tests
+A modern browser and an internet connection are required to load the Three.js module.
 
-## Getting started
-1. Install a supported Unreal Engine 5 release and Visual Studio with the C++ game-development workload.
-2. Generate project files by opening ViceCityReconstruction.uproject from Unreal Editor or its context menu.
-3. Build the ViceCityReconstructionEditor target.
-4. Open the project and create original test content.
+## Unreal Engine source project
 
-See Docs/Architecture/OVERVIEW.md and Docs/STATUS.md.
+The native project descriptor targets Unreal Engine 5.6. It contains the initial C++ game framework, third-person character, and vehicle pawn prototype.
+
+To build the native Windows game:
+1. Install Unreal Engine 5.6 and Visual Studio with the C++ game-development workload.
+2. Download or clone this repository.
+3. Open `ViceCityReconstruction.uproject` in Unreal Editor.
+4. Generate project files if prompted, then compile the editor target.
+5. Create and validate a test map before packaging a Windows build.
+
+The Unreal project has not yet been compiled or validated in-editor. The browser demo is the currently playable build; it is separate from the Unreal Engine source project.
+
+## Original-content policy
+
+This project implements original code and content inspired by broad open-world game design patterns. It does not contain Rockstar proprietary source code, assets, maps, characters, or other protected content.
