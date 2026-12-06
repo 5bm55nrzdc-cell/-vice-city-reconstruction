@@ -19,7 +19,16 @@ import * as THREE from 'three';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x82c9d4);scene.fog=new THREE.Fog(0x82c9d4,180,780);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1200);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xbdeeff,0x40505a,2.1));const sun=new THREE.DirectionalLight(0xffdfbd,3.2);sun.position.set(-120,190,90);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-230;sun.shadow.camera.right=230;sun.shadow.camera.top=230;sun.shadow.camera.bottom=-230;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffd5c7,0x293d4b,2.35));
+const sun=new THREE.DirectionalLight(0xffbd91,3.5);sun.position.set(-150,115,-210);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-230;sun.shadow.camera.right=230;sun.shadow.camera.top=230;sun.shadow.camera.bottom=-230;sun.shadow.bias=-.00025;scene.add(sun);
+// Warm sunset sky dome with a soft glowing sun
+const skyCanvas=document.createElement('canvas');skyCanvas.width=16;skyCanvas.height=256;
+const skyCtx=skyCanvas.getContext('2d'),skyGrad=skyCtx.createLinearGradient(0,0,0,256);
+skyGrad.addColorStop(0,'#263d70');skyGrad.addColorStop(.42,'#e68b91');skyGrad.addColorStop(.72,'#ffc28e');skyGrad.addColorStop(1,'#f8d5a5');skyCtx.fillStyle=skyGrad;skyCtx.fillRect(0,0,16,256);
+const skyTex=new THREE.CanvasTexture(skyCanvas);
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(1000,32,24),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,depthWrite:false}));scene.add(skyDome);
+const sunGlow=new THREE.Mesh(new THREE.SphereGeometry(19,24,16),new THREE.MeshBasicMaterial({color:0xffe0b0}));sunGlow.position.set(-260,105,-430);scene.add(sunGlow);
+scene.fog=new THREE.Fog(0xe9a69a,220,850);
 const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const grass=mat(0x3c7770),asphalt=mat(0x303b48),sidewalk=mat(0xa6a6a0),white=mat(0xe8e0c8),glass=mat(0x6bb4c5,.28,.25),pink=mat(0xff5eac,.38),dark=mat(0x111923),leaf=mat(0x176c57),trunk=mat(0x806044);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(1100,1100),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
@@ -27,6 +36,48 @@ for(let i=-4;i<=4;i++){let p=i*100;const road1=new THREE.Mesh(new THREE.PlaneGeo
 function box(w,h,d,material,x,y,z,parent=scene){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}function rand(a,b){return a+Math.random()*(b-a)}
 const palette=[0xd58c78,0xe3bd83,0x8db7b0,0xd78cae,0x9c9fca,0xd5d3c4,0x7dabb8];const buildings=[];
 for(let gx=-4;gx<=4;gx++)for(let gz=-4;gz<=4;gz++){for(let n=0;n<3;n++){let x=gx*100+(n%2?25:-25),z=gz*100+(n<2?-27:27);if(Math.abs(x)<20||Math.abs(z)<20)continue;let w=rand(22,38),d=rand(22,38),h=rand(18,76),b=box(w,h,d,mat(palette[Math.floor(Math.random()*palette.length)]),x,h/2,z);buildings.push({x,z,w,d});for(let yy=5;yy<h-3;yy+=5)for(let xx=-w/2+4;xx<w/2-2;xx+=6){box(2.2,2,.12,glass,x+xx,yy,z+d/2+.07);box(2.2,2,.12,glass,x+xx,yy,z-d/2-.07)}}}
+
+// Architectural detail pass: roof rims, rooftop equipment and illuminated hotel signs
+const neonMats=[0xff4eaa,0x4de8ef,0xffd36b].map(c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:2.1,roughness:.35}));
+const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;
+const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#102536';signCtx.fillRect(0,0,512,128);
+signCtx.font='900 72px Arial';signCtx.textAlign='center';signCtx.textBaseline='middle';signCtx.fillStyle='#ff70ba';signCtx.shadowColor='#ff3b9f';signCtx.shadowBlur=24;signCtx.fillText('OCEAN DRIVE',256,66);
+const signTex=new THREE.CanvasTexture(signCanvas);
+const signMat=new THREE.MeshBasicMaterial({map:signTex,transparent:false,side:THREE.DoubleSide});
+for(let i=0;i<buildings.length;i++){
+ const b=buildings[i],height=rand(1.2,2.4);
+ const roof=box(b.w+1,.65,b.d+1,mat(0xe8c5a6),b.x,(Math.floor(1)+1),b.z);roof.position.y=(function(){return 0})();
+ // Restore roof placement from the building's visible height using its matching scene mesh bounds
+ const buildingMesh=scene.children.find(o=>o.isMesh&&Math.abs(o.position.x-b.x)<.01&&Math.abs(o.position.z-b.z)<.01&&o.geometry.type==='BoxGeometry');
+ const top=buildingMesh?buildingMesh.position.y+buildingMesh.geometry.parameters.height/2:35;
+ roof.position.y=top+.25;
+ roof.material=mat(0xb9a39a);
+ if(i%4===0){
+   const unit=box(5,2.2,4,mat(0x69717a),b.x,top+1.6,b.z);
+   unit.castShadow=false;
+   const board=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(14,b.w-3),3.4),signMat);
+   board.position.set(b.x,top-4,b.z+b.d/2+.18);scene.add(board);
+   const frame=new THREE.Mesh(new THREE.BoxGeometry(Math.min(14,b.w-3)+.5,3.9,.25),neonMats[i%3]);frame.position.set(b.x,top-4,b.z+b.d/2+.05);scene.add(frame);
+ }
+}
+// Soft volumetric-looking cloud clusters (layered translucent forms)
+const cloudMat=new THREE.MeshStandardMaterial({color:0xffe2d4,transparent:true,opacity:.58,roughness:1,depthWrite:false});
+for(let i=0;i<22;i++){
+ const cloud=new THREE.Group(),cx=rand(-470,470),cz=rand(-470,470),cy=rand(95,155);
+ for(let j=0;j<5;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(rand(5,11),10,8),cloudMat);puff.scale.set(1.8,.42,1);puff.position.set((j-2)*7,rand(-1,2),rand(-3,3));cloud.add(puff);}
+ cloud.position.set(cx,cy,cz);scene.add(cloud);
+}
+// Street lamps with glowing warm bulbs along main avenues
+const lampPole=mat(0x303b48,.55,.65),lampGlow=new THREE.MeshBasicMaterial({color:0xffd6a0});
+for(let axis=-4;axis<=4;axis+=2)for(let k=-4;k<=4;k+=2){
+ for(const side of [-1,1]){
+  const x=axis*100+side*18,z=k*100+18;
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,7,8),lampPole);pole.position.set(x,3.5,z);pole.castShadow=true;scene.add(pole);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(2.2,.14,.14),lampPole);arm.position.set(x+side*.9,6.8,z);scene.add(arm);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.35,8,8),lampGlow);bulb.position.set(x+side*1.8,6.6,z);scene.add(bulb);
+ }
+}
+
 for(let i=-4;i<=4;i++){let p=i*100;let a=new THREE.Mesh(new THREE.PlaneGeometry(5,1000),sidewalk);a.rotation.x=-Math.PI/2;a.position.set(p+15,.01,0);scene.add(a);let b=new THREE.Mesh(new THREE.PlaneGeometry(1000,5),sidewalk);b.rotation.x=-Math.PI/2;b.position.set(0,.01,p+15);scene.add(b)}
 const sea=new THREE.Mesh(new THREE.PlaneGeometry(1000,300),mat(0x168da5,.25,.2));sea.rotation.x=-Math.PI/2;sea.position.set(0,-.2,-570);scene.add(sea);
 function palm(x,z){let g=new THREE.Group();g.position.set(x,0,z);let t=new THREE.Mesh(new THREE.CylinderGeometry(.35,.55,8,7),trunk);t.position.y=4;t.rotation.z=-.12;t.castShadow=true;g.add(t);for(let i=0;i<7;i++){let a=i*Math.PI*2/7,f=new THREE.Mesh(new THREE.ConeGeometry(1.05,7,5),leaf);f.position.set(Math.cos(a)*2.1,7.3,Math.sin(a)*2.1);f.rotation.z=-Math.cos(a)*.85;f.rotation.x=Math.sin(a)*.65;f.castShadow=true;g.add(f)}scene.add(g)}for(let x=-420;x<=420;x+=38){palm(x,-430);palm(x,-500)}
