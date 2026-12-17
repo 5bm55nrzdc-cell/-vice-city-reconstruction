@@ -10,6 +10,9 @@
 - [ ] Test on a range of desktop and mobile browsers
 - [x] Add basic ambient traffic movement and walking pedestrians
 - [x] Upgrade atmosphere with sunset sky, cloud layers, neon signs, rooftop details, balconies and street lamps
+- [x] Add procedural ground, asphalt and concrete textures
+- [x] Improve car models with bumpers, headlights, taillights, mirrors and wheel rims
+- [x] Add crosswalks, a sandy beach, boardwalk and beach props
 - [ ] Improve vehicle/pedestrian collision and traffic rules
 - [ ] Add mission progression
 - [ ] Add audio, settings, save data and performance options
