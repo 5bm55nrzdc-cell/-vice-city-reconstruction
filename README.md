@@ -9,7 +9,7 @@ An original open-world game prototype. The repository contains two related targe
 
 Open the published game: https://5bm55nrzdc-cell.github.io/-vice-city-reconstruction/
 
-The browser demo uses Three.js from jsDelivr. It includes a sunset-lit 3D city with rooftop details, balconies, neon hotel signs, cloud layers, street lamps, third-person character movement, drivable vehicles, moving ambient traffic, walking pedestrians, a follow camera, collectible markers, a minimap, and a basic HUD.
+The browser demo uses Three.js from jsDelivr. It includes a sunset-lit 3D city with procedural asphalt/concrete/grass textures, detailed vehicles with rims and lights, crosswalks, a sandy beach and timber boardwalk, beach umbrellas, rooftop details, balconies, neon hotel signs, cloud layers and street lamps, third-person character movement, drivable vehicles, moving ambient traffic, walking pedestrians, a follow camera, collectible markers, a minimap, and a basic HUD.
 
 ### Browser controls
 - WASD: move / drive
